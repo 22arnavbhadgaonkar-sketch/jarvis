@@ -2,16 +2,23 @@
 
 JARVIS is a local-first personal AI assistant for Windows. It has a JARVIS-style HUD, voice input and spoken replies, a local "Hey JARVIS" wake word, AI chat through an OpenAI-compatible model, persistent memory, and secure computer control.
 
-## Download and run
+## Get the source
 
-The full source code is in the ZIP file attached to the latest release: open the **Releases** page on this repository and download `JARVIS-source-v0.1.0.zip`.
+The complete source is the file `JARVIS-source-v0.1.0.zip` (7.2 MB, 134 files). It includes the interface, local core, Electron host, wake-word models, fonts, and icon. It has no API keys and no build output.
 
-1. Right-click the ZIP, choose **Extract All**, and extract it to a folder such as `C:\Users\<your name>\jarvis`.
-2. Install Node.js 22.12 or newer from https://nodejs.org. After the install, open a new terminal (PowerShell or Command Prompt).
-3. In the project folder, run `npm install` once.
-4. (Optional) Copy `.env.example` to `backend\.env` and set `LLM_API_KEY` and `LLM_MODEL` for AI chat. Computer control works without an AI key.
-5. Run `npm run desktop` to build and open the JARVIS window.
-6. To make an installer, run `npm run package:win` on Windows. The installer is written to `release\JARVIS-Setup-0.1.0.exe`.
+SHA-256: `2473feab879fa6d06126ac8f189e10e2b0184483a2fceae9b58c5bb6695a960d`
+
+This repository holds the guide and the release notes. The ZIP is provided separately from the Freebuff chat where the project was built, because its large binary files (the 14.8 MB WebAssembly runtime and the 3.5 MB wake-word models) could not be uploaded through the GitHub file tools available there.
+
+## Run on Windows
+
+1. Download `JARVIS-source-v0.1.0.zip` (from the Freebuff chat file panel).
+2. Right-click the ZIP, choose **Extract All**, and extract it to a folder such as `C:\Users\<your name>\jarvis`.
+3. Install Node.js 22.12 or newer from https://nodejs.org. After the install, open a new terminal (PowerShell or Command Prompt).
+4. In the project folder, run `npm install` once.
+5. (Optional) Copy `.env.example` to `backend\.env` and set `LLM_API_KEY` and `LLM_MODEL` for AI chat. Computer control works without an AI key.
+6. Run `npm run desktop` to build and open the JARVIS window.
+7. To make an installer, run `npm run package:win` on Windows. The installer is written to `release\JARVIS-Setup-0.1.0.exe`.
 
 ## What you can say
 
