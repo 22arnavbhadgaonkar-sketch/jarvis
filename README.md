@@ -2,7 +2,7 @@
 
 A local-first personal AI assistant foundation inspired by Tony Stark's JARVIS from Iron Man.
 
-This build delivers the JARVIS command-center interface, the voice interaction system with local **“Hey JARVIS”** wake-word activation, the J.A.R.V.I.S. personality and dialogue layer, a configurable AI language model connection with persistent memory on the local core, secure computer control in the Windows desktop shell, and Windows packaging. Type or speak a message and the local core asks the configured AI service for an answer, then shows and speaks the reply. Until an AI key is set on the core, typed and spoken messages get a clear system notice that says so. It does not pretend otherwise.
+This build delivers the JARVIS command-center interface, the voice interaction system with local **“Hey JARVIS”** wake-word activation, the J.A.R.V.I.S. personality and dialogue layer, a configurable AI language model connection with persistent memory on the local core, secure computer control in the Windows desktop app and in a web browser on the same Windows PC, and Windows packaging. Type or speak a message and the local core asks the configured AI service for an answer, then shows and speaks the reply. Until an AI key is set on the core, typed and spoken messages get a clear system notice that says so. It does not pretend otherwise.
 
 ## What works now
 
@@ -21,7 +21,7 @@ This build delivers the JARVIS command-center interface, the voice interaction s
 - **Personality and dialogue:** J.A.R.V.I.S. is a calm, polite, sophisticated British male assistant with light dry humor who addresses the user as **Sir**. Preset voice lines cover startup, listening, thinking, success, error, humor, and shutdown. They play only in their own moments, never over a conversation, and never repeat back to back. AI replies take priority over every preset line. See **Personality and dialogue** below.
 - **Voice settings:** In **Settings → Voice**, choose the voice (the automatic choice prefers a natural British English male voice), and set speaking speed, pitch, and volume. **Test voice** speaks a sample with the current settings. A saved voice that is no longer installed falls back to the automatic voice.
 - **AI conversations:** Typed and spoken messages go to a configurable AI language model through the local core. The AI handles natural conversation, general questions, explanations, summaries, research help, writing help, and follow-up questions. Every request carries the J.A.R.V.I.S. personality prompt and the recent conversation. AI replies are shown in the voice console and spoken by the same text-to-speech system. See **AI service and memory** below.
-- **Computer control (Windows desktop app):** In the desktop app, JARVIS can open permitted apps and websites, search the web, report the time, battery, and system information, set timers and reminders, keep a personal task list, and send media keys. JARVIS speaks the real result. In a web browser these commands get an honest notice that computer control needs the desktop app. See **Computer control** below.
+- **Computer control (Windows desktop app and local browser):** On Windows, JARVIS can open permitted apps and websites, search the web, report the time, battery, and system information, set timers and reminders, keep a personal task list, and send media keys. JARVIS speaks the real result. This works in the desktop app, and in a web browser that talks to the local core on the same Windows PC (`npm run dev` or `npm start`). A hosted preview, a remote browser, or another operating system gets an honest notice that computer control needs the desktop app on the PC. See **Computer control** below.
 - **Persistent memory:** Approved memories (user preferences, preferred assistant settings, and useful personal context) and conversation history stay on the local core in `data/memory.json`. The AI can propose a memory, but nothing is saved until you press **Save memory**. **Settings → Memory** lists saved memories, adds a memory, forgets one, and clears the conversation history. API keys never reach the browser.
 - **Voice providers:** Speech input and output sit behind provider interfaces in `frontend/src/voice/`. `providers.ts` exports the active providers (`activeSpeechInput` and `activeSpeechOutput`). In the Windows desktop app, speech input is `desktopSpeechInput`, which uses Windows Speech Recognition on the PC through a fixed worker in the Electron main process. In a web browser, it is `browserSpeechInput`, which uses the browser Web Speech recognition API. Speech output uses browser speech synthesis. Each input provider can use its optional `prepare()` step before `start()` opens a session (microphone access in a browser, a warm speech worker in the desktop app); a replacement provider can supply its own step or handle access in `start()`. To use a better speech service, implement the same interfaces and change those two exports. No key or provider detail reaches the page from the core.
 - **Permissions and unsupported browsers:** In a web browser, microphone permission uses `getUserMedia` before recognition starts; in the Windows desktop app, Windows Speech Recognition opens the default microphone directly. Denied access, missing devices, a busy microphone, an insecure page, a missing English speech recognizer, and unsupported speech input or output each show a clear message in Notifications and in the voice console. Speech input starts only after a direct press of the microphone button, or after a real local wake-word detection when wake word is on. Nothing simulates microphone recognition. If the wake-word engine cannot open the microphone or load, it stops, the wake-word preference turns off, and the message appears in Notifications and under the toggle in Settings.
@@ -29,13 +29,14 @@ This build delivers the JARVIS command-center interface, the voice interaction s
 - **Honest live status:** The top pill reads **System online**, **System linking**, or **System offline** from the real core check. When the core is offline, the reactor shows a brief red warning glow and the caption changes to **Link lost**.
 - **Saved settings:** Voice selection, speaking speed, pitch, volume, reduce motion, 12/24-hour clock, the wake-word preference, and microphone mute, stored in `localStorage`. Reduced motion follows the operating system by default. Microphone mute stays on across reloads until you press **Unmute**.
 - **Shut down and power on:** Press **Shut down** to hear the shutdown line and switch to the offline screen. **Power on** brings the dashboard back with a new startup greeting. Pressing the microphone during the shutdown line cancels the shutdown and starts listening instead.
-- **Local core:** A Node.js HTTP API with `GET /api/health` (version, uptime, runtime, assistant readiness), `POST /api/assistant/turn` (desktop actions and AI conversation turns with history), `POST /api/assistant/confirm` (approve or cancel a pending desktop action), `GET /api/desktop/status`, and memory routes (`GET /api/memory`, `POST /api/memory`, `POST /api/memory/forget`, `POST /api/memory/clear`). Without a configured AI key, a chat turn returns an honest system notice with `handled: false`.
+- **Local core:** A Node.js HTTP API with `GET /api/health` (version, uptime, runtime, assistant readiness), `POST /api/assistant/turn` (desktop actions and AI conversation turns with history), `POST /api/assistant/confirm` (approve or cancel a pending desktop action), `GET /api/desktop/status`, `GET /api/desktop/events` (timer and reminder notices for a browser page), and memory routes (`GET /api/memory`, `POST /api/memory`, `POST /api/memory/forget`, `POST /api/memory/clear`). Without a configured AI key, a chat turn returns an honest system notice with `handled: false`.
 - **Desktop shell:** Electron with `contextIsolation`, a sandboxed renderer, no Node access in the page, a strict CSP, and a single-instance window. Memory and computer-control data live in the app's user-data folder. The desktop main process supplies the validated Windows host for computer control.
 - **Windows packaging:** electron-builder configuration for an NSIS installer (`x64`).
 
 ## Not in this build
 
 - Assistant actions beyond the permitted desktop list (files, email, smart home, arbitrary programs or shell commands). The AI never chooses or runs an action; see **Computer control**.
+- Computer control from a hosted preview, a browser on another device, or a core on macOS or Linux. Browser computer control works only when the local core runs on the same Windows PC.
 - AI web browsing, live data, or AI tool use. Web search opens Google results in the default browser; the AI itself answers from what it knows and should say when information may be out of date.
 - Streaming replies. A reply arrives whole, then J.A.R.V.I.S. speaks it.
 - Weather data.
@@ -75,7 +76,8 @@ jarvis/
 │     ├─ ai/                    Assistant pipeline, J.A.R.V.I.S. personality prompt, LLM config,
 │     │                         OpenAI-compatible Chat Completions provider, memory tag parser
 │     ├─ desktop/               Permitted desktop actions: fixed catalog, command parser, automation
-│     │                         store (tasks, reminders), desktop service and confirmations
+│     │                         store (tasks, reminders), desktop service, confirmations, and the
+│     │                         browser local host
 │     ├─ memory/                Persistent memory store and types (approved memories, history)
 │     ├─ config/                Environment loading
 │     ├─ http/                  API routes and static file server
@@ -98,6 +100,17 @@ npm run dev
 ```
 
 Open <http://localhost:5173>. The local core starts at <http://127.0.0.1:8787>, and Vite proxies `/api` to it.
+
+### Use computer control in a web browser
+
+On Windows, the local core creates its own desktop host when it listens on `127.0.0.1` (the default):
+
+1. Run `npm run dev` and open <http://localhost:5173>. Or run `npm run build`, then `npm start`, and open <http://127.0.0.1:8787>.
+2. Type or say "JARVIS, open Notepad." or "open Calculator." JARVIS opens the permitted app on this PC and speaks the real result.
+3. Say "open YouTube." or "search the web for best pizza." to open a website or a Google search in your default browser. A website that is not on the usual list asks for your yes first.
+4. Timers and reminders run in the core. While the page is open, it asks the core for new notices every few seconds and shows and speaks them.
+
+Browser computer control is on only when the PC runs Windows and the core listens on `127.0.0.1` or `localhost`. Open the page at `localhost` or `127.0.0.1`. A page at a LAN address such as `192.168.x.x` cannot control the PC unless you add that origin to `FRONTEND_ORIGINS`. A hosted preview, a page on another device, or a core on macOS or Linux gets the honest notice that computer control needs the desktop app. Nothing is faked.
 
 Other commands:
 
@@ -330,7 +343,7 @@ Copy `.env.example` to `backend/.env` (or `.env` in the project root) and edit v
 | --- | --- | --- |
 | `HOST` | `127.0.0.1` | Core bind address. Loopback keeps the API local. |
 | `PORT` | `8787` | Core port. In the desktop shell the core uses a free loopback port. |
-| `FRONTEND_ORIGINS` | local dev origins | Comma-separated origins allowed to call the API directly with CORS. |
+| `FRONTEND_ORIGINS` | local dev origins | Comma-separated origins allowed to call the API directly with CORS. While local browser computer control is on, pages on `localhost` / `127.0.0.1` / `[::1]` or the core's own origin may call the API; add other origins (for example a LAN address) here. |
 | `JARVIS_STATIC_DIR` | `frontend/dist` | Optional override for built interface files. |
 | `JARVIS_DATA_DIR` | `./data` | Folder for `memory.json` and `automation.json`. The desktop shell uses its user-data folder. |
 | `LLM_API_KEY` | empty | API key for the AI service. Required for AI replies. |
@@ -349,13 +362,13 @@ Copy `.env.example` to `backend/.env` (or `.env` in the project root) and edit v
 
 `npm run desktop` builds the interface and core, then starts Electron. The main process starts the local core on `127.0.0.1` with a free port, loads the built interface from that same origin, and closes the core when the app quits. The core serves the wake-word files from the same origin, and the page security policy allows WebAssembly (`'wasm-unsafe-eval'`, which does not allow JavaScript `eval`), so wake-word detection also runs locally in the desktop shell. Persistent memory is stored under the app's user-data folder (`memory/memory.json`). AI settings come from environment variables (or `backend/.env`), the same as the core. The main process also passes the desktop host (`desktop/desktop-host.cjs`) to the core, so computer-control commands run in the real Windows environment, and computer-control data is stored in `automation.json` in the same user-data folder.
 
-Voice input in the desktop shell uses Windows Speech Recognition on the PC. The main process starts a fixed PowerShell speech worker (`System.Speech`, English recognizer) before the listening line, stops it after the command, and also stops an unused worker after 20 seconds. The worker loads a fixed command grammar for the permitted commands and names (open app and website phrases, time, battery, system info, media keys, task list, and timer amounts) so Windows recognizes those phrases more reliably than free dictation. It also loads dictation, with fixed lead-in phrases for reminders, task text, and web searches. If a grammar rule fails to load, dictation alone still runs. The sandboxed page calls only `prepareSpeech`, `recognizeSpeech`, and `cancelSpeech` through the preload bridge; those calls take no arguments and send no audio, and the page only receives recognized text. The worker reads only the fixed words `listen` and `quit` on standard input. No audio goes to Google or to the AI service; only the recognized command text goes to the local core. If Windows has no English speech recognizer, JARVIS says so in a notice and typed commands still work. In a web browser, computer control is off and those commands get an honest notice; see **Computer control**.
+Voice input in the desktop shell uses Windows Speech Recognition on the PC. The main process starts a fixed PowerShell speech worker (`System.Speech`, English recognizer) before the listening line, stops it after the command, and also stops an unused worker after 20 seconds. The worker loads a fixed command grammar for the permitted commands and names (open app and website phrases, time, battery, system info, media keys, task list, and timer amounts) so Windows recognizes those phrases more reliably than free dictation. It also loads dictation, with fixed lead-in phrases for reminders, task text, and web searches. If a grammar rule fails to load, dictation alone still runs. The sandboxed page calls only `prepareSpeech`, `recognizeSpeech`, and `cancelSpeech` through the preload bridge; those calls take no arguments and send no audio, and the page only receives recognized text. The worker reads only the fixed words `listen` and `quit` on standard input. No audio goes to Google or to the AI service; only the recognized command text goes to the local core. If Windows has no English speech recognizer, JARVIS says so in a notice and typed commands still work. In a web browser that uses the local core on the same Windows PC, computer control works too; other browser setups get an honest notice. See **Computer control**.
 
 For a Windows installer, run `npm run package:win` on Windows. The installer is written to `release/`. To check the packaged app, start `JARVIS.exe`, confirm the screen shows **System online** and **Shell: Windows desktop** in Settings, then close the window and confirm the app exits.
 
 ## Computer control
 
-In the JARVIS Windows desktop app, JARVIS can act on the PC through a small, fixed set of permitted actions. It answers with the real result: what opened, what the battery reads, what was saved. The AI model never chooses an action, never writes a command, and never runs anything. A deterministic parser on the local core reads the command, and the Electron main process runs only the validated action.
+On Windows, JARVIS can act on the PC through a small, fixed set of permitted actions. It works in the JARVIS desktop app and in a web browser that uses the local core on the same Windows PC. It answers with the real result: what opened, what the battery reads, what was saved. The AI model never chooses an action, never writes a command, and never runs anything. A deterministic parser on the local core reads the command. The Electron main process, or the local core host in browser mode, runs only the validated action.
 
 | What you can say | What happens |
 | --- | --- |
@@ -379,16 +392,16 @@ Other commands, including unrecognized phrases, go to the AI as normal conversat
 
 ### Security
 
-- **No AI-generated commands.** The AI provider receives no tools and cannot trigger an action. Text that matches a desktop command is handled by the deterministic parser on the core before the AI is called. The Electron host has no shell, no `cmd.exe`, and no PowerShell command built from user text. It starts apps with fixed executable names and fixed candidate paths through `spawn` with `shell: false`, opens only validated URLs with `shell.openExternal`, and runs fixed PowerShell scripts for battery readings, the four media keys, and local speech recognition (Windows `System.Speech`, a fixed command grammar built from this repository's lists, fixed `listen`/`quit` input lines, and base64 recognized text out).
+- **No AI-generated commands.** The AI provider receives no tools and cannot trigger an action. Text that matches a desktop command is handled by the deterministic parser on the core before the AI is called. Neither host has a shell or a command built from user text. The Electron host has no `cmd.exe`; it starts apps with fixed executable names and fixed candidate paths through `spawn` with `shell: false`, opens only validated URLs with `shell.openExternal`, and runs fixed PowerShell scripts for battery readings, the four media keys, and local speech recognition (Windows `System.Speech`, a fixed command grammar built from this repository's lists, fixed `listen`/`quit` input lines, and base64 recognized text out). The browser host (`backend/src/desktop/localHost.ts`) reuses the fixed catalog and scripts from `desktop/desktop-host.cjs`; it opens validated http(s) links with `rundll32.exe url.dll,FileProtocolHandler`, the fixed Settings page with `explorer.exe ms-settings:`, and starts apps from the same fixed list.
 - **Predefined list only.** Apps and programs come from a fixed catalog. Unknown names such as "command prompt" or "powershell", and executable files, are refused with an honest reply.
 - **Validated arguments.** Timers run from 1 second to 24 hours. Reminders take a duration up to 24 hours or a clock time up to tomorrow. Reminder and task text is limited to 200 characters, task lists to 100 items, reminders to 200, and searches to 200 characters. All checks and limits are in `backend/src/desktop/parse.ts` and `backend/src/desktop/catalog.ts`.
 - **Confirmations.** Two actions need an explicit yes: opening a website that is not on the usual list, and clearing the whole task list. JARVIS shows a **Confirm this action, Sir?** panel in the voice console with **Confirm** and **Cancel** buttons, and also accepts a typed or spoken "yes" or "no". Each confirmation belongs to one pending action, works once, expires after 120 seconds, and is dropped when you start a different request or dismiss the console. The core creates the pending action itself; the interface can only approve or cancel it by id, not change its target.
 - **No passwords or private files.** The desktop layer reads no documents, browser data, credentials, or files. It has no file-access action. The AI prompt also forbids asking for secrets.
-- **Browser pages cannot control the PC.** Without the desktop host (any web browser), recognized desktop commands return: "Computer control is not available in a web browser, Sir. Open the JARVIS desktop app to use it." Nothing is faked.
+- **Browser computer control stays on the local PC.** The core creates the browser host only on Windows, only when it listens on a loopback address, and only when the Electron app did not supply its own host. While it is active, every API request must have a loopback `Host` header (this blocks DNS rebinding). A browser `Origin` header must be a page on `localhost`, `127.0.0.1`, or `[::1]` on this PC, the core's own origin, or an entry in `FRONTEND_ORIGINS`. A hosted preview, a page from another site, or a page on a LAN address (unless it is in `FRONTEND_ORIGINS`) gets `403`; a core without a host gets the honest reply: "Computer control is not available in a web browser, Sir. Open the JARVIS desktop app to use it." Nothing is faked.
 
 ### Limits
 
-- Computer control needs the JARVIS Windows desktop app. In the dev server or a browser, only the honest notice is returned.
+- Computer control needs Windows. It works in the JARVIS desktop app, and in a web browser that uses a local core (`npm run dev` or `npm start`) on the same Windows PC. A hosted preview, a remote browser, or another operating system gets the honest notice.
 - Launching apps from their usual install paths, battery readings, and media keys work on Windows only. On another desktop OS those actions return an honest error.
 - Media keys control whichever player has focus; the core does not read or change the track name.
 - Timers run while the core runs. Reminders and tasks survive a restart; a reminder that came due while JARVIS was off fires at the next start as a missed reminder.
@@ -398,13 +411,14 @@ Other commands, including unrecognized phrases, go to the AI as normal conversat
 
 | Route | Body | Result |
 | --- | --- | --- |
-| `GET /api/desktop/status` | none | `{ available, platform }`; `available` is `true` only in the desktop app. |
+| `GET /api/desktop/status` | none | `{ available, platform }`; `available` is `true` in the desktop app and in a browser with local control on Windows. |
+| `GET /api/desktop/events?since=<id>` | none | `{ epoch, events, cursor }`; timer and reminder notices newer than `since`, oldest first, up to the last 50 notices. `epoch` is one value per core run, so a page resets its cursor after a restart. An invalid `since` returns `400`. Used by a browser page when no Electron bridge is present. |
 | `POST /api/assistant/turn` | `{ text }` | Desktop command replies have `handled: true`, plus `confirmation: { id, prompt }` when an action waits for approval (omitted otherwise). Such turns are not saved to AI conversation history. |
 | `POST /api/assistant/confirm` | `{ id, accept }` | Same reply shape as a turn: `{ handled, reply, assistant, memoryProposals }`, plus `confirmation` when another confirmation is pending. Unknown, used, or expired ids return `404`; invalid bodies return `400`. |
 
 `automation.json` holds `{ tasks, reminders }` in `JARVIS_DATA_DIR` (in the desktop app, the user-data folder). It is written through a temporary file and rename. Timers exist only in core memory.
 
-The desktop host is `desktop/desktop-host.cjs`, created in `desktop/main.cjs` and passed to the core through the `desktopHost` option of `startServer()`. Timer and reminder notices go to the renderer over the `jarvis:automation` IPC channel (`window.jarvisDesktop.onAutomationEvent`), which adds a notification and speaks it when JARVIS is idle, and to a Windows system notification through Electron `Notification`.
+The desktop host is `desktop/desktop-host.cjs`, created in `desktop/main.cjs` and passed to the core through the `desktopHost` option of `startServer()`. When that option is omitted on Windows with a loopback bind address, `startServer()` creates the browser host from `backend/src/desktop/localHost.ts`. In the desktop app, timer and reminder notices go to the renderer over the `jarvis:automation` IPC channel (`window.jarvisDesktop.onAutomationEvent`), which adds a notification and speaks it when JARVIS is idle, and to a Windows system notification through Electron `Notification`. In a browser, the page polls `GET /api/desktop/events` every four seconds and shows and speaks each new notice in the same way. Pass `desktopHost: null` to `startServer()` to turn computer control off.
 
 ## How to expand
 
@@ -413,6 +427,6 @@ The desktop host is `desktop/desktop-host.cjs`, created in `desktop/main.cjs` an
 3. **Weather:** add a weather route on the core that keeps any provider key on the server, then replace the weather placeholder with real values from that route.
 4. **New screens:** add a page under `frontend/src/pages` and reuse components from `frontend/src/components`.
 5. **New core routes:** add handlers under `backend/src/http` and keep secrets in `backend/src/config`.
-6. **Desktop speech names:** when you add an app or website to `backend/src/desktop/catalog.ts`, add its common spoken spellings (for example `you tube` or `g mail`) to its aliases, and add the spoken name to `SPEECH_COMMAND_GRAMMAR` in `desktop/desktop-host.cjs`. Then Windows recognizes the new name reliably in speech commands.
+6. **Desktop speech names:** when you add an app or website to `backend/src/desktop/catalog.ts`, add its common spoken spellings (for example `you tube` or `g mail`) to its aliases, and add the spoken name to `SPEECH_COMMAND_GRAMMAR` in `desktop/desktop-host.cjs`. Then Windows recognizes the new name reliably in speech commands. For a new app, also add its fixed launch entry to `APP_LAUNCH` in `desktop/desktop-host.cjs`; the desktop app and the browser host both use that list.
 
 Fonts (Rajdhani, IBM Plex Mono, Inter) are bundled locally under the SIL Open Font License. License texts are in `frontend/src/assets/fonts/`.
